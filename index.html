@@ -1,22 +1,852 @@
-Feed Me
-Madonna Electric
-⚙
-NEW FEED ME TABLE
-Table number
 
-Standard
-−
-0
-+
-Vegetarian
-−
-0
-+
-Vegan
-−
-0
-+
-+ Add table
-🍕
-No active Feed Me tables
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Feed Me — Madonna Electric</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0c0a;
+    --surface: #181410;
+    --card: #1f1a14;
+    --border: #2e261c;
+    --accent: #c8902a;
+    --accent-dim: #7a5518;
+    --red: #c0392b;
+    --green: #27ae60;
+    --text: #f0e8d8;
+    --muted: #7a6e5e;
+    --fired: #1a2e1a;
+    --fired-border: #27ae60;
+  }
 
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    min-height: 100vh;
+    overscroll-behavior: none;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+
+  .logo span {
+    display: block;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    font-weight: 400;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .header-btn {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .header-btn:active { opacity: 0.75; }
+
+  /* ── MAIN ── */
+  main {
+    padding: 16px;
+    padding-bottom: 40px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  /* ── STATUS BAR ── */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+  .status-dot.live { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .status-dot.error { background: var(--red); }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+  .empty-state p { font-size: 15px; line-height: 1.5; }
+
+  /* ── TABLE CARDS ── */
+  .tables-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .table-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    animation: slideIn 0.25s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .table-num span {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 400;
+    display: block;
+    margin-top: 1px;
+    letter-spacing: 0.08em;
+  }
+
+  .covers-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .cover-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--surface);
+    border-radius: 5px;
+    padding: 3px 7px;
+    letter-spacing: 0.05em;
+  }
+  .cover-badge.has-count { color: var(--text); }
+
+  .remove-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 7px;
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .remove-btn:active { background: var(--red); border-color: var(--red); color: white; }
+
+  /* ── COURSES ── */
+  .courses-list {
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .course-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    background: var(--surface);
+  }
+
+  .course-row.fired {
+    background: var(--fired);
+    border-color: var(--fired-border);
+  }
+
+  .course-icon {
+    font-size: 18px;
+    width: 28px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .course-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .course-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .course-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: 0.03em;
+  }
+
+  .fired-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--green);
+    background: rgba(39,174,96,0.15);
+    border-radius: 5px;
+    padding: 3px 7px;
+    white-space: nowrap;
+    letter-spacing: 0.05em;
+  }
+
+  .fire-btn {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s;
+    flex-shrink: 0;
+  }
+  .fire-btn:active { opacity: 0.7; }
+  .fire-btn:disabled {
+    background: var(--border);
+    color: var(--muted);
+    cursor: default;
+  }
+
+  /* ── DIETARY SELECT ── */
+  .dietary-row {
+    padding: 8px 12px 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .dietary-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+
+  .dietary-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .dietary-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .dietary-pill.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .dietary-pill:active { opacity: 0.75; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: flex;
+    align-items: flex-end;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px 20px 0 0;
+    padding: 24px 20px 40px;
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    transform: translateY(100%);
+    transition: transform 0.25s ease;
+  }
+  .modal-overlay.open .modal {
+    transform: translateY(0);
+  }
+
+  .modal-handle {
+    width: 40px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 24px;
+  }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+
+  .field-group {
+    margin-bottom: 18px;
+  }
+
+  .field-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .field-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    padding: 14px 16px;
+    outline: none;
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+  }
+  .field-input:focus { border-color: var(--accent); }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .stepper-btn {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 22px;
+    font-weight: 300;
+    width: 52px;
+    height: 52px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+    flex-shrink: 0;
+  }
+  .stepper-btn:active { background: var(--border); }
+
+  .stepper-val {
+    flex: 1;
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text);
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    height: 52px;
+    line-height: 52px;
+  }
+
+  .modal-submit {
+    width: 100%;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 12px;
+    padding: 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity 0.15s;
+    letter-spacing: 0.03em;
+  }
+  .modal-submit:active { opacity: 0.8; }
+
+  .modal-cancel {
+    width: 100%;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    padding: 14px;
+    margin-top: 4px;
+  }
+  .modal-cancel:active { color: var(--text); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--green);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 12px 20px;
+    border-radius: 40px;
+    z-index: 300;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .toast.error { background: var(--red); }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── LOADING SPINNER ── */
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    Feed Me
+    <span>Madonna Electric</span>
+  </div>
+  <button class="header-btn" onclick="openModal()">+ Table</button>
+</header>
+
+<main>
+  <div class="status-bar">
+    <div class="status-dot" id="statusDot"></div>
+    <span id="statusText">Connecting…</span>
+  </div>
+
+  <div id="tablesContainer">
+    <div class="empty-state">
+      <div class="icon">🍕</div>
+      <p>No active Feed Me tables.<br>Add a table to get started.</p>
+    </div>
+  </div>
+</main>
+
+<!-- Add Table Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">New Feed Me Table</div>
+
+    <div class="field-group">
+      <label class="field-label">Table Number</label>
+      <input type="number" class="field-input" id="tableNumInput" placeholder="1" inputmode="numeric" min="1">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Standard</label>
+      <div class="stepper">
+        <button class="stepper-btn" onclick="step('std', -1)">−</button>
+        <div class="stepper-val" id="stdVal">0</div>
+        <button class="stepper-btn" onclick="step('std', 1)">+</button>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Vegetarian</label>
+      <div class="stepper">
+        <button class="stepper-btn" onclick="step('veg', -1)">−</button>
+        <div class="stepper-val" id="vegVal">0</div>
+        <button class="stepper-btn" onclick="step('veg', 1)">+</button>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Vegan</label>
+      <div class="stepper">
+        <button class="stepper-btn" onclick="step('vgn', -1)">−</button>
+        <div class="stepper-val" id="vgnVal">0</div>
+        <button class="stepper-btn" onclick="step('vgn', 1)">+</button>
+      </div>
+    </div>
+
+    <button class="modal-submit" onclick="addTable()">Add Table</button>
+    <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  const SERVER = 'https://feedme-server-md5n.onrender.com';
+
+  const COURSES = [
+    { key: 'arrival',     name: 'Arrival',        sub: 'Bread · Olives · Dip',          icon: '🫒' },
+    { key: 'smallplates', name: 'Small Plates',   sub: 'Arancini · Meatballs',          icon: '🍢' },
+    { key: 'pizza',       name: 'Pizza & Dipper', sub: 'Butcher · Saint Margaret · Dip', icon: '🍕' },
+    { key: 'salad',       name: 'Salad & Chips',  sub: 'Salad & Chips',                 icon: '🥗' },
+    { key: 'tiramisu',    name: 'Tiramisu',       sub: 'Tiramisu',                      icon: '🍮' },
+  ];
+
+  // State
+  let tables = {};         // { tableNum: { std, veg, vgn, courses: {}, dietary: 'standard' } }
+  let modalVals = { std: 0, veg: 0, vgn: 0 };
+  let firebaseDb = null;
+  let unsubscribe = null;
+
+  // ── FIREBASE REALTIME ──
+  const FIREBASE_URL = 'https://madonna-feedme-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+  async function connectFirebase() {
+    try {
+      const r = await fetch(`${FIREBASE_URL}/tables.json`);
+      const data = await r.json();
+      if (data) {
+        // Merge firebase state
+        Object.entries(data).forEach(([num, tableData]) => {
+          if (!tables[num]) {
+            tables[num] = {
+              std: tableData.std || 0,
+              veg: tableData.veg || 0,
+              vgn: tableData.vgn || 0,
+              dietary: 'standard',
+              courses: {}
+            };
+          }
+          // Sync fired courses
+          if (tableData.courses) {
+            Object.entries(tableData.courses).forEach(([key, val]) => {
+              if (val && val.fired) tables[num].courses[key] = true;
+            });
+          }
+        });
+      }
+      setStatus('live', 'Live');
+      renderAll();
+      startPolling();
+    } catch(e) {
+      setStatus('error', 'Connection error');
+    }
+  }
+
+  function startPolling() {
+    // Poll Firebase every 5s for updates from kitchen display / other devices
+    setInterval(async () => {
+      try {
+        const r = await fetch(`${FIREBASE_URL}/tables.json`);
+        const data = await r.json();
+        if (!data) return;
+        let changed = false;
+        Object.entries(data).forEach(([num, tableData]) => {
+          if (!tables[num]) return;
+          if (tableData.courses) {
+            Object.entries(tableData.courses).forEach(([key, val]) => {
+              if (val && val.fired && !tables[num].courses[key]) {
+                tables[num].courses[key] = true;
+                changed = true;
+              }
+            });
+          }
+        });
+        if (changed) renderAll();
+      } catch(e) {}
+    }, 5000);
+  }
+
+  function setStatus(state, text) {
+    const dot = document.getElementById('statusDot');
+    const txt = document.getElementById('statusText');
+    dot.className = 'status-dot ' + (state === 'live' ? 'live' : state === 'error' ? 'error' : '');
+    txt.textContent = text;
+  }
+
+  // ── MODAL ──
+  function openModal() {
+    modalVals = { std: 0, veg: 0, vgn: 0 };
+    ['std','veg','vgn'].forEach(k => document.getElementById(k+'Val').textContent = '0');
+    document.getElementById('tableNumInput').value = '';
+    document.getElementById('modalOverlay').classList.add('open');
+    setTimeout(() => document.getElementById('tableNumInput').focus(), 300);
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  function handleOverlayClick(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  }
+
+  function step(key, delta) {
+    modalVals[key] = Math.max(0, (modalVals[key] || 0) + delta);
+    document.getElementById(key+'Val').textContent = modalVals[key];
+  }
+
+  async function addTable() {
+    const num = document.getElementById('tableNumInput').value.trim();
+    if (!num) { showToast('Enter a table number', true); return; }
+    const total = modalVals.std + modalVals.veg + modalVals.vgn;
+    if (total === 0) { showToast('Add at least 1 cover', true); return; }
+
+    const btn = document.querySelector('.modal-submit');
+    btn.innerHTML = '<span class="spinner"></span>';
+    btn.disabled = true;
+
+    try {
+      const r = await fetch(`${SERVER}/table/add`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tableNum: num, std: modalVals.std, veg: modalVals.veg, vgn: modalVals.vgn })
+      });
+      if (!r.ok) throw new Error('Server error');
+
+      tables[num] = { std: modalVals.std, veg: modalVals.veg, vgn: modalVals.vgn, courses: {}, dietary: 'standard' };
+      closeModal();
+      renderAll();
+      showToast(`Table ${num} added`);
+    } catch(e) {
+      showToast('Failed to add table', true);
+    } finally {
+      btn.innerHTML = 'Add Table';
+      btn.disabled = false;
+    }
+  }
+
+  // ── FIRE COURSE ──
+  async function fireCourse(tableNum, courseKey, btnEl) {
+    const table = tables[tableNum];
+    if (!table) return;
+
+    btnEl.innerHTML = '<span class="spinner"></span>';
+    btnEl.disabled = true;
+
+    const covers = table.std + table.veg + table.vgn;
+
+    try {
+      const r = await fetch(`${SERVER}/fire`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tableNum: tableNum,
+          courseKey: courseKey,
+          covers: covers,
+          dietary: table.dietary || 'standard'
+        })
+      });
+      const data = await r.json();
+      if (!data.success) throw new Error(data.error || 'Failed');
+
+      tables[tableNum].courses[courseKey] = true;
+      renderAll();
+      showToast(`${COURSES.find(c=>c.key===courseKey).name} fired 🔥`);
+    } catch(e) {
+      showToast('Fire failed: ' + e.message, true);
+      btnEl.innerHTML = 'Fire';
+      btnEl.disabled = false;
+    }
+  }
+
+  // ── REMOVE TABLE ──
+  async function removeTable(tableNum) {
+    if (!confirm(`Remove table ${tableNum}?`)) return;
+    try {
+      await fetch(`${SERVER}/table/${tableNum}`, { method: 'DELETE' });
+    } catch(e) {}
+    delete tables[tableNum];
+    renderAll();
+  }
+
+  // ── DIETARY ──
+  function setDietary(tableNum, val) {
+    tables[tableNum].dietary = val;
+    renderAll();
+  }
+
+  // ── RENDER ──
+  function renderAll() {
+    const container = document.getElementById('tablesContainer');
+    const nums = Object.keys(tables);
+
+    if (nums.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">🍕</div>
+          <p>No active Feed Me tables.<br>Add a table to get started.</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = `<div class="tables-grid">${nums.map(renderTable).join('')}</div>`;
+  }
+
+  function renderTable(num) {
+    const t = tables[num];
+    const covers = t.std + t.veg + t.vgn;
+    const dietary = t.dietary || 'standard';
+
+    const coverBadges = [
+      t.std > 0 ? `<span class="cover-badge has-count">${t.std} std</span>` : '',
+      t.veg > 0 ? `<span class="cover-badge has-count">${t.veg} veg</span>` : '',
+      t.vgn > 0 ? `<span class="cover-badge has-count">${t.vgn} vgn</span>` : '',
+    ].filter(Boolean).join('');
+
+    const coursesHtml = COURSES.map(c => {
+      const fired = t.courses[c.key];
+      return `
+        <div class="course-row ${fired ? 'fired' : ''}">
+          <div class="course-icon">${c.icon}</div>
+          <div class="course-info">
+            <div class="course-name">${c.name}</div>
+            <div class="course-sub">${c.sub}</div>
+          </div>
+          ${fired
+            ? `<div class="fired-tag">✓ FIRED</div>`
+            : `<button class="fire-btn" onclick="fireCourse('${num}','${c.key}',this)">Fire</button>`
+          }
+        </div>`;
+    }).join('');
+
+    const dietaryHtml = ['standard','vegetarian','vegan'].map(d => `
+      <button class="dietary-pill ${dietary === d ? 'active' : ''}" onclick="setDietary('${num}','${d}')">
+        ${d === 'standard' ? 'Standard' : d === 'vegetarian' ? '🌿 Veg' : '🌱 Vegan'}
+      </button>`).join('');
+
+    return `
+      <div class="table-card" id="table-${num}">
+        <div class="card-header">
+          <div class="table-num">
+            Table ${num}
+            <span>${covers} cover${covers !== 1 ? 's' : ''}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="covers-row">${coverBadges}</div>
+            <button class="remove-btn" onclick="removeTable('${num}')">×</button>
+          </div>
+        </div>
+        <div class="dietary-row">
+          <div class="dietary-label">Dietary note</div>
+          <div class="dietary-pills">${dietaryHtml}</div>
+        </div>
+        <div class="courses-list">${coursesHtml}</div>
+      </div>`;
+  }
+
+  // ── TOAST ──
+  function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast' + (isError ? ' error' : '');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // ── INIT ──
+  connectFirebase();
+</script>
+</body>
+</html>
